@@ -6,23 +6,15 @@ A small company network for Cisco Packet Tracer: VLANs, 802.1Q trunks, redundant
 
 > **Status:** the configurations pass the offline checks below. The Packet Tracer file and its test results are still to be added.
 
+## What it is for
+
+In a flat network, one infected laptop can reach every computer and server. This lab splits the company into zones and allows only the traffic each zone needs. A guest gets Internet and nothing else. Staff can use the intranet but cannot touch the switches.
+
+It is also a place to practise: break a link, plug in a rogue device, and see which protection reacts.
+
 ## Topology
 
-```mermaid
-flowchart TB
-  WEB[Internet web server] --- ISP
-  ISP ---|203.0.113.0/30| R1
-  R1 ---|OSPF area 0| R2 --- PCB[PC-BRANCH]
-  R1 ===|trunk| S1
-  S1 ===|trunk| S2
-  S2 ===|trunk| S3
-  S1 -.-|backup trunk, blocked by STP| S3
-  S1 --- SW[SRV-WEB] & SL[SRV-LOG]
-  S2 --- PA[PC-ADMIN] & P1[PC-STAFF1]
-  S3 --- P2[PC-STAFF2] & AC[AP-CORP] & AG[AP-GUEST]
-  AC -.- LS[Staff laptop]
-  AG -.- LG[Guest laptop]
-```
+![Network diagram](docs/images/topology.png)
 
 | VLAN | Name | Network | Who |
 |---|---|---|---|
@@ -47,6 +39,33 @@ The branch LAN is 192.168.50.0/24, behind R2.
 | Servers | Answers only | Opening a new connection |
 | Internet | Published web site, port 80 | Everything else |
 
+## How it works
+
+A member of staff opens the intranet:
+
+1. The PC is on a VLAN 20 port. The switch adds the VLAN tag when the frame leaves on a trunk.
+2. R1 receives it on the VLAN 20 sub-interface and reads the `STAFF-IN` access list from top to bottom. The line for the web server matches, so the packet passes.
+3. R1 routes it to VLAN 40. The server answers, and `SERVERS-IN` lets the answer out because the connection was opened by the client.
+
+A guest tries the same page:
+
+1. The guest access point is on a VLAN 30 port, so the traffic reaches R1 on another sub-interface.
+2. `GUEST-IN` has no line that allows the intranet. The packet matches `deny ip any 192.168.0.0 0.0.255.255` and is dropped.
+3. For an Internet site, the last line matches. R1 then replaces the private address with its public one (NAT).
+
+## In real life
+
+| In this lab | In a company |
+|---|---|
+| Staff, guest, server and admin VLANs | The same separation in offices, schools, hospitals and hotels |
+| Guest Wi-Fi with Internet only | Visitor Wi-Fi in a shop or a hotel |
+| SSH from the admin VLAN only | A management network or a bastion host |
+| Access lists on one router | A firewall between zones, often a redundant pair |
+| R2 and OSPF | A branch office, usually through a VPN or a private operator link |
+| WPA2 with a shared key | WPA2 or WPA3 Enterprise, with one account per person |
+| Port security | 802.1X, which authenticates each device |
+| `verify.py` before pasting a configuration | Automatic checks before a network change |
+
 ## What it covers
 
 - **Layer 2:** VLANs, trunks with an explicit VLAN list, unused native VLAN, DTP off, Rapid PVST+ with S1 as root (S2 for VLAN 20)
@@ -65,6 +84,14 @@ python3 -m unittest -v
 ```
 
 `verify.py` compares both ends of every trunk, looks for missing VLANs and duplicate addresses, then runs each traffic case through the access lists with the first-match rule.
+
+The configurations in this repository:
+
+![All checks pass](docs/images/verify-pass.png)
+
+The same check after two deliberate mistakes, a wrong native VLAN on S2 and a missing `deny` line in the guest access list:
+
+![The checker reports four problems](docs/images/verify-errors.png)
 
 The device configurations, except the simulated ISP, also give 0 findings with [cisco-config-audit](https://github.com/dahorrimohamed-code-ece/cisco-config-audit).
 
