@@ -4,7 +4,7 @@ A small company network for Cisco Packet Tracer: VLANs, 802.1Q trunks, redundant
 
 *Réseau d'entreprise segmenté pour Packet Tracer : VLAN, trunks, STP, Wi-Fi, OSPF, NAT, ACL et sécurité de couche 2.*
 
-> **Status:** the configurations pass the offline checks below. The lab is built in [secure-campus-lab.pkt](secure-campus-lab.pkt) (Packet Tracer 9.0.1). Tests 1, 5 and 7 [pass](#results-in-packet-tracer); the other tests have not been run yet.
+> **Status:** the configurations pass the offline checks below. The lab is built in [secure-campus-lab.pkt](secure-campus-lab.pkt) (Packet Tracer 9.0.1). All 13 tests [pass](#results-in-packet-tracer), tests 12 and 13 with the notes given there.
 
 ## What it is for
 
@@ -103,15 +103,67 @@ The device configurations, except the simulated ISP, also give 0 findings with [
 
 ![show interfaces trunk on S1](docs/images/pt-s1-trunks.png)
 
+**Test 2, S1 is the root for VLAN 10 and S2 for VLAN 20.**
+
+![S1 is the root of VLAN 10](docs/images/pt-test02-s1.png)
+
+![S2 is the root of VLAN 20](docs/images/pt-test02-s2.png)
+
+**Test 3, S3 blocks its port F0/24.**
+
+![F0/24 in state Altn BLK](docs/images/pt-test03-s3.png)
+
+**Test 4, R1 and R2 are OSPF neighbours.**
+
+![OSPF neighbour 2.2.2.2 in state FULL](docs/images/pt-test04-r1.png)
+
 **Test 5, a staff PC opens the intranet.**
 
 ![PC-STAFF1 shows the intranet page](docs/images/pt-staff-intranet.png)
+
+**Test 6, a staff PC reaches the Internet site through NAT.**
+
+![www.internet.lab opens](docs/images/pt-test06-web.png)
+
+![show ip nat translations on R1](docs/images/pt-test06-nat.png)
 
 **Test 7, a guest reaches the Internet site but not the intranet.**
 
 ![LAPTOP-GUEST shows the Internet page](docs/images/pt-guest-internet.png)
 
 ![LAPTOP-GUEST gets Request Timeout on the intranet](docs/images/pt-guest-blocked.png)
+
+**Test 8, SSH works from the admin PC and times out from a staff PC.**
+
+![SSH from PC-ADMIN reaches S1](docs/images/pt-test08-admin.png)
+
+![SSH from a staff PC times out](docs/images/pt-test08-staff.png)
+
+**Test 9, the published web site opens from the Internet.**
+
+![INTERNET-WEB opens http://203.0.113.2](docs/images/pt-test09.png)
+
+**Test 10, another PC on a staff port disables the port.**
+
+![S2 F0/2 is err-disabled after a port security violation](docs/images/pt-test10.png)
+
+**Test 11, BPDU guard disables the port where a spare switch is plugged in.**
+
+![BPDU guard disables S3 F0/1](docs/images/pt-test11.png)
+
+**Test 12, a rogue DHCP server on S3 F0/1.**
+
+![Snooping off: the last leases come from the rogue, gateway 192.168.20.66](docs/images/pt-test12-before.png)
+
+![Snooping on: the last request fails](docs/images/pt-test12-after.png)
+
+To get a clear result, DHCP was also turned off on R1 (`no service dhcp`), and dynamic ARP inspection was switched off and on together with snooping, on S3. With snooping off the laptop took the rogue's gateway, 192.168.20.66. With it on, the request failed. Port security disabled the rogue's port first, so `clear port-security sticky` and `shutdown` / `no shutdown` were needed.
+
+**Test 13, traffic survives when S2 G0/2 is shut down.**
+
+![Continuous ping from PC-STAFF2 to the intranet](docs/images/pt-test13.png)
+
+No ping was lost (47 sent, 47 received), although the test guide expects a few.
 
 ## Build it
 
