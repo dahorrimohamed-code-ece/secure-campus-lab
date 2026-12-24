@@ -4,7 +4,7 @@ A small company network for Cisco Packet Tracer: VLANs, 802.1Q trunks, redundant
 
 *Réseau d'entreprise segmenté pour Packet Tracer : VLAN, trunks, STP, Wi-Fi, OSPF, NAT, ACL et sécurité de couche 2.*
 
-> **Status:** the configurations pass the offline checks below. The Packet Tracer file and its test results are still to be added.
+> **Status:** the configurations pass the offline checks below. The lab is built in [secure-campus-lab.pkt](secure-campus-lab.pkt) (Packet Tracer 9.0.1). Tests 1, 5 and 7 [pass](#results-in-packet-tracer); the other tests have not been run yet.
 
 ## What it is for
 
@@ -94,6 +94,24 @@ The same check after two deliberate mistakes, a wrong native VLAN on S2 and a mi
 ![The checker reports four problems](docs/images/verify-errors.png)
 
 The device configurations, except the simulated ISP, also give 0 findings with [cisco-config-audit](https://github.com/dahorrimohamed-code-ece/cisco-config-audit).
+
+## Results in Packet Tracer
+
+![The lab in Packet Tracer](docs/images/pt-network.png)
+
+**Test 1, trunks on S1:** three trunks, native VLAN 999, VLANs 10, 20, 30, 40 and 99.
+
+![show interfaces trunk on S1](docs/images/pt-s1-trunks.png)
+
+**Test 5, a staff PC opens the intranet.**
+
+![PC-STAFF1 shows the intranet page](docs/images/pt-staff-intranet.png)
+
+**Test 7, a guest reaches the Internet site but not the intranet.**
+
+![LAPTOP-GUEST shows the Internet page](docs/images/pt-guest-internet.png)
+
+![LAPTOP-GUEST gets Request Timeout on the intranet](docs/images/pt-guest-blocked.png)
 
 ## Build it
 
